@@ -387,4 +387,5 @@ Two external reviews (ZCode, MiniMax) of v0.1.5 were checked against the code an
 - **Public reproducible corpus.** `scripts/fetch_public_benchmark.py` downloads two arXiv two-column papers and their ar5iv truth at run time; nothing is redistributed and the files are gitignored. This addresses the "outside users cannot reproduce" gap without publishing the private standards.
 - **Reviewer claim that did not hold:** "the weekly upstream probe has no runner". `.github/workflows/probe-upstream.yml` runs every Monday 03:17 UTC with `check_updates.py`; the weekly issue comments are its output.
 - **Out of scope by design:** the stale `doc-extract` descriptions in `~/.agents/skills/mineru` and `~/.agents/skills/docling` live in other skill repositories. They are listed in `docs/migration.md` for their owners; this repository does not edit them.
+- **OCRmyPDF English scan re-ran at 17.14.2:** CER 0.0020 on `en-scan.pdf`, unchanged from 17.12.1; the Chinese gain (0.0708) is the only movement.
 - **Not done:** changing the default install to a venv. It would change every harness's PATH and wrapper resolution; `--venv` is opt-in until that is proven.

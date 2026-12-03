@@ -16,7 +16,7 @@
 | 3 | **liteparse** | 13.0k | Apache-2.0 | Fastest for PDFs with a text layer; word-level coordinates, font information | `pip install liteparse==2.21.5`; wrapper `liteparse-doc` | Chinese/English demo 0.0061 / 0.0079; text layer usable; not applicable to scans |
 | 4 | **MarkItDown** | 194.5k | MIT | Single-column / Office fast conversion to Markdown | `pip install markitdown==0.1.10`; `markitdown` | Chinese/English demo 0.0061 / 0.0185; two-column failure not reproduced (synthetic); not applicable to scans |
 | 5 | **RapidOCR** | 8.5k | Apache-2.0 | Image / screenshot OCR | `pip install rapidocr==3.10.0`; Python API | Chinese scan 1.16%; English scan 0.10% |
-| 6 | **OCRmyPDF** | 35.3k | MPL-2.0 | Add a text layer to scanned PDFs | `pip install ocrmypdf==17.14.2`; `ocrmypdf` | Chinese scan 7.1% (17.14.2); English scan 0.20% (17.12.1) |
+| 6 | **OCRmyPDF** | 35.3k | MPL-2.0 | Add a text layer to scanned PDFs | `pip install ocrmypdf==17.14.2`; `ocrmypdf` | Chinese scan 7.1%; English scan 0.20% (both at 17.14.2) |
 | 7 | **pdfplumber** | 10.9k | MIT | Simple bordered tables / character coordinates / DataFrame | `pip install pdfplumber==0.11.11`; Python API | Synthetic bordered tables/merged cells 1.000; real multi-line cells out of order; borderless 0 tables; interleaved two-column 60%–68%; not applicable to scans |
 | 8 | **pdftotext** (Poppler) | — | GPL-2.0/3.0 | Plain-text baseline, text-layer detection | System package (Homebrew `poppler`); `pdftotext` | Chinese/English text layer; CID/no ToUnicode produces garbled output |
 

@@ -25,12 +25,12 @@ from public sources. Routing, tool selection, and the core pins are unchanged.
 - `check_skill_consistency.py`: exit 1 when the old `--help` claim is restored; exit 0 after the fix.
 - `install.sh --profile core --no-skills --venv` into an existing venv: install, `pip check` clean, MinerU config applied, PATH guidance printed.
 - Public corpus: BERT CER docling 0.0650 / mineru 0.0722 / liteparse 0.1302 / pdftotext 0.1672; ResNet mineru 0.0844 / docling 0.1183 / liteparse 0.1863 / pdftotext 0.3974 (`nopunct`).
+- OCRmyPDF 17.14.2 English scan re-run: CER 0.0020, unchanged from 17.12.1.
 - `validate.py`, `check_skill_consistency.py --check-git`, `route.py --selftest` 32/32, shell syntax, Python compile.
 
 ## Known limitations
 
 - The public corpus is two papers; it is a reproduction recipe, not a ranking.
-- OCRmyPDF 17.14.2 English scan was still not re-run (carried from v0.1.5).
 - MinerU 4.3.x remains unevaluated; 4.1.7 stays pinned.
 - The external `doc-extract` descriptions are documented, not fixed: those files belong to other skill repositories.
 

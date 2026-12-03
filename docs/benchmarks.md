@@ -202,7 +202,7 @@ Corpus: `zh-scan.pdf` / `en-scan.pdf` (150 dpi, no text layer). The OCRmyPDF row
 | OCRmyPDF (Tesseract) | 0.1012 | 0.0020 | 3.81 s | Chinese an order of magnitude worse; English good |
 | pdfplumber | error | error | — | No text layer; expected to fail |
 
-> 2026-12-03 recheck with OCRmyPDF 17.14.2 on `zh-scan.pdf`: Chinese CER 0.0708 (was 0.1012 on 17.12.1). The English scan was not re-run. This narrows, but does not close, the gap to RapidOCR (0.0116).
+> 2026-12-03 recheck with OCRmyPDF 17.14.2: Chinese CER 0.0708 on `zh-scan.pdf` (was 0.1012 on 17.12.1); English CER 0.0020 on `en-scan.pdf` (unchanged from 17.12.1). This narrows, but does not close, the Chinese gap to RapidOCR (0.0116).
 
 Interpretation:
 
