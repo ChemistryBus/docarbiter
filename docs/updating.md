@@ -123,6 +123,32 @@ After pulling a commit that changes `requirements-core.lock`, run
 `./scripts/install.sh --profile core` to install the new pins. `update.sh` only
 refreshes the skill and wrappers; it never installs Python packages.
 
+On Python installations protected by PEP 668 (Homebrew Python 3.12+ and many
+distributions), a direct `pip install` fails. Use the opt-in isolated venv:
+
+```bash
+./scripts/install.sh --profile core --venv
+export PATH="$HOME/.local/share/docarbiter/.venv/bin:$PATH"   # add to your shell profile
+```
+
+`DOCARBITER_VENV` overrides the venv path. The default install location is
+unchanged, so existing setups keep working.
+
+## Lock upgrade SOP
+
+1. The weekly probe reports a tool as `pinned-behind`; read its release notes.
+2. Install the candidate pin **in an isolated venv only** (never the working
+   environment): `python3 -m venv /tmp/candidate && /tmp/candidate/bin/pip install ...`.
+3. Run `pip check` in that venv before anything else. A conflict here stops the
+   evaluation; do not "fix" it by downgrading an unrelated tool.
+4. Run `validate.py`, `check_skill_consistency.py`, `route.py --selftest`,
+   `check_pagemarkers.py`, and a benchmark sample (three table pages / five
+   papers, or one representative page for a small change).
+5. Only then edit `requirements-core.lock` and `registry.json` together, and run
+   `python3 -I scripts/check_pins.py` to prove the versions agree.
+6. Record the evidence in `docs/decisions.md` and ship it in the next patch
+   release. `doctor.sh` reads the lock, so it needs no separate version edit.
+
 See `docs/decisions.md` → "Core tool update evaluation" before changing these pins.
 
 ## Skill version discipline

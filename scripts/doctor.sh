@@ -6,22 +6,27 @@ set -u
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
 
 CHECK_CONFLICTS=0
+CHECK_UPSTREAM=0
 for a in "$@"; do
   case "$a" in
     --check-conflicts) CHECK_CONFLICTS=1 ;;
+    --upstream) CHECK_UPSTREAM=1 ;;
     -h|--help)
       cat <<'USAGE'
-用法: ./scripts/doctor.sh [--check-conflicts]
+用法: ./scripts/doctor.sh [--check-conflicts] [--upstream]
 
 检查:
   - core / extra 命令是否存在
-  - Python 包版本
+  - Python 包版本（期望值从 requirements-core.lock 读取，含 gradio / pillow）
   - Tesseract 中文语言包
   - MinerU 模型目录
   - 当前目录是否有 MinerU blobs/ 或锁文件
   - ~/.agents / ~/.claude / ~/.codex 等目录里的重名技能与双路由器
   - 各 harness 的 docarbiter 形态、是否同源、版本是否落后
-  - 可发现技能数（catalog 容量提示）
+  - 可发现技能数（catalog 容量提示，top 与 recursive 两个口径）
+
+选项:
+  --upstream  联网比对上游最新版本（复用 check_updates.py --no-github）
 
 退出码: 0 = core 完整；1 = core 缺项
 USAGE
@@ -33,6 +38,11 @@ done
 ok=0
 missing=0
 warn=0
+
+# Recursive SKILL.md count above which harness catalogs started trimming
+# descriptions in testing (MiniMax showed "descriptions were shortened" at ~5xx
+# discoverable, while ~150 stayed intact). Judge on the recursive count.
+CATALOG_BUDGET=200
 
 row() { printf "%-26s %-10s %s\n" "$1" "$2" "$3"; }
 
@@ -63,7 +73,7 @@ check_pkg() {
   ver="$(python3 -c "import importlib.metadata as m; print(m.version('$pkg'))" 2>/dev/null || true)"
   if [ -n "$ver" ]; then
     if [ -n "$expected" ] && [ "$ver" != "$expected" ]; then
-      row "py:$pkg" "WARN" "$ver (expected $expected)"
+      row "py:$pkg" "WARN" "$ver (lock $expected); pip install '$pkg==$expected'"
       warn=$((warn + 1))
     else
       row "py:$pkg" "OK" "$ver"
@@ -80,15 +90,26 @@ check_pkg() {
   fi
 }
 
+# requirements-core.lock is the single source of truth for core versions.
+# doctor must not keep a second, hand-maintained copy (v0.1.5 shipped a drift
+# where a correct install was reported as five stale packages).
+LOCK_FILE="$REPO_ROOT/requirements-core.lock"
+lock_pins() {
+  awk -F'==' '/^[A-Za-z0-9_.-]+==[0-9]/ {sub(/[[:space:]]*#.*/, "", $2); print $1, $2}' \
+    "$LOCK_FILE" 2>/dev/null
+}
+
 echo "-- core --"
 check_cmd pdftotext 1 "brew install poppler / apt install poppler-utils"
-check_pkg mineru 1 4.1.7
-check_pkg docling 1 2.150.1
-check_pkg liteparse 1 2.19.0
-check_pkg markitdown 1 0.1.9
-check_pkg rapidocr 1 3.10.0
-check_pkg ocrmypdf 1 17.12.1
-check_pkg pdfplumber 1 0.11.10
+if [ -f "$LOCK_FILE" ]; then
+  while read -r pkg ver; do
+    [ -n "$pkg" ] || continue
+    check_pkg "$pkg" 1 "$ver"
+  done < <(lock_pins)
+else
+  row "requirements-core.lock" "MISSING" "仓库文件缺失；重新 clone 或 git pull"
+  missing=$((missing + 1))
+fi
 check_cmd mineru-doc 1 "安装本仓库 wrappers 到 ~/.local/bin"
 check_cmd liteparse-doc 1 "安装本仓库 wrappers 到 ~/.local/bin"
 if command -v liteparse-doc >/dev/null 2>&1; then
@@ -215,12 +236,22 @@ else
     fi
 
     # Catalog budget: harnesses may hide or shorten descriptions above a budget.
-    nskills="$(find -L "$d" -maxdepth 2 -name SKILL.md 2>/dev/null | wc -l | tr -d ' ')"
-    if [ "$nskills" -gt 200 ]; then
-      row "$label:catalog" "WARN" "$nskills discoverable skills; catalog budget may hide/shorten descriptions"
+    # Two counts matter: top-level skills (<dir>/<name>/SKILL.md) and every
+    # SKILL.md under the root, because nested skill repositories are discovered
+    # too. Budget pressure follows the recursive count, so that is what we judge.
+    top_skills="$(find -L "$d" -maxdepth 2 -name SKILL.md 2>/dev/null | wc -l | tr -d ' ')"
+    rec_skills="$(find -L "$d" -name SKILL.md 2>/dev/null | wc -l | tr -d ' ')"
+    if [ "$rec_skills" -gt "$CATALOG_BUDGET" ]; then
+      contributors="$(find -L "$d" -name SKILL.md 2>/dev/null \
+        | awk -v p="$d/" '{s=substr($0, length(p)+1); n=split(s, a, "/"); if (n > 2) print a[1]}' \
+        | sort | uniq -c | awk '$1 > 1' | sort -rn | head -3 \
+        | awk '{printf "%s%s: %s", sep, $2, $1; sep=", "}')"
+      detail="top=$top_skills recursive=$rec_skills; catalog budget may hide/shorten descriptions"
+      [ -n "$contributors" ] && detail="$detail (top nested: $contributors)"
+      row "$label:catalog" "WARN" "$detail"
       warn=$((warn + 1))
     else
-      row "$label:catalog" "OK" "$nskills discoverable skills"
+      row "$label:catalog" "OK" "top=$top_skills recursive=$rec_skills discoverable skills"
     fi
 
     if [ "$CHECK_CONFLICTS" = "1" ]; then
@@ -237,6 +268,23 @@ else
     warn=$((warn + 1))
   elif printf '%s' "$routers" | grep -q doc-extract; then
     row "legacy-router" "note" "检测到旧 doc-extract；安装 docarbiter 后建议移除旧的"
+  fi
+fi
+
+if [ "$CHECK_UPSTREAM" = "1" ]; then
+  echo
+  echo "-- upstream (network) --"
+  # Reuse the probe instead of hardcoding "N minors behind" here, which would
+  # go stale the same way the old version expectations did.
+  if upstream_out="$(python3 -I "$REPO_ROOT/scripts/check_updates.py" --no-github 2>&1)"; then
+    printf '%s\n' "$upstream_out" | grep -E "pinned-behind|env-drift|not-installed" \
+      | while IFS= read -r line; do row "upstream" "note" "$line"; done
+    if ! printf '%s\n' "$upstream_out" | grep -qE "pinned-behind|env-drift|not-installed"; then
+      row "upstream" "OK" "与上游一致"
+    fi
+  else
+    row "upstream" "WARN" "check_updates.py 失败；稍后重试或直接运行它"
+    warn=$((warn + 1))
   fi
 fi
 

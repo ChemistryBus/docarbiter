@@ -654,6 +654,32 @@ Findings:
 - **No generalisation claim:** the corpus is private and no CER or
   table-accuracy score was computed for it.
 
+## 5-15. Reproducible public two-column corpus (2026-12-03)
+
+The private corpus cannot be shared. This section uses two arXiv papers whose PDFs and
+independent truth (the ar5iv HTML rendering) are downloaded at run time and never
+committed, so anyone can reproduce the numbers:
+
+```bash
+python3 -I scripts/fetch_public_benchmark.py
+python3 -I scripts/bench_fulltext.py --dir benchmarks/public/two-column
+```
+
+`nopunct` CER on abstract plus main body:
+
+| Paper | pdftotext | liteparse | Docling | MinerU |
+|---|---:|---:|---:|---:|
+| BERT, NAACL 2019 (arXiv:1810.04805) | 0.1672 | 0.1302 | **0.0650** | 0.0722 |
+| ResNet, CVPR 2016 (arXiv:1512.03385) | 0.3974 | 0.1863 | 0.1183 | **0.0844** |
+
+`pdftotext -layout` is alignment-invalid on both papers, as on the private copies.
+
+Caveats:
+
+- The PDFs and ar5iv truth are fetched at run time, so minor upstream edits change these values; re-run rather than quoting them as constants.
+- These values differ slightly from section 5-13 (same two papers from the private copies): the fetched PDFs and truth extraction are not byte-identical. Both point the same way — Docling and MinerU are close, liteparse is behind on body text, and `pdftotext -layout` fails.
+- Two papers are not a ranking. Treat this as a reproduction recipe, not an accuracy claim.
+
 ## 6. Anti-patterns (enforced in CI)
 
 - ❌ Using `pdftotext` output as ground truth.

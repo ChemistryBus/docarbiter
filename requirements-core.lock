@@ -10,5 +10,7 @@ pdfplumber==0.11.11
 # Transitive pins that decide co-installability. gradio 6.31 capped Pillow<13;
 # gradio 6.33 allows Pillow<14, which lets OCRmyPDF 17.14 (Pillow>=13) and
 # pdfplumber 0.11.11 (Pillow>=13) share one environment with MinerU.
+# These two depend on MinerU's `gradio<7,>=6.21` constraint: any MinerU upgrade
+# must re-check gradio and Pillow before this lock changes.
 gradio==6.33.0
 pillow==13.0.0

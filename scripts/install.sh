@@ -12,6 +12,8 @@ LATEST=0
 SKILLS_ONLY=0
 SKILL_MODE="auto"
 SKILLS_DIRS=()
+VENV_ENABLED=0
+VENV_DIR="${DOCARBITER_VENV:-$HOME/.local/share/docarbiter/.venv}"
 
 usage() {
   cat <<'USAGE'
@@ -27,10 +29,15 @@ usage() {
   --skills-only               只注册技能/装 wrapper，不装工具（用于快速试用）
   --force                     覆盖已存在的同名技能（先备份为 .bak.<时间>）
   --latest                    装最新版（不固定版本；不保证与实测命令一致）
+  --venv                      把 Python 工具装进隔离 venv（默认路径
+                              ~/.local/share/docarbiter/.venv，可用 DOCARBITER_VENV 覆盖）。
+                              默认仍装到当前 python3；Homebrew Python 3.12+ 受 PEP 668
+                              限制时会报错并提示改用 --venv
   -h, --help                  显示本帮助
 
 示例:
   ./scripts/install.sh --profile core
+  ./scripts/install.sh --profile core --venv
   ./scripts/install.sh --profile extra --skills-dir ~/.claude/skills
   ./scripts/install.sh --profile full --force
   ./scripts/install.sh --skills-only --skill-mode copy --skills-dir ~/.codex/skills
@@ -48,6 +55,7 @@ while [ $# -gt 0 ]; do
     --skills-only) SKILLS_ONLY=1; shift ;;
     --force) FORCE=1; shift ;;
     --latest) LATEST=1; shift ;;
+    --venv) VENV_ENABLED=1; shift ;;
     -h|--help) usage; exit 0 ;;
     *) echo "未知参数: $1" >&2; usage; exit 2 ;;
   esac
@@ -89,13 +97,33 @@ install_system_deps() {
   fi
 }
 
+PYTHON_BIN="python3"
+
+pip_install() {
+  local out rc
+  set +e
+  out="$("$PYTHON_BIN" -m pip install "$@" 2>&1)"
+  rc=$?
+  set -e
+  [ -n "$out" ] && printf '%s\n' "$out"
+  if [ "$rc" -ne 0 ]; then
+    case "$out" in
+      *externally-managed-environment*)
+        echo "[error] 当前 Python 受 PEP 668 保护（externally managed），不能直接 pip 安装。" >&2
+        echo "        改用隔离环境: ./scripts/install.sh --profile $PROFILE --venv" >&2
+        ;;
+    esac
+  fi
+  return "$rc"
+}
+
 install_pip_lock() {
   local lock="$1"; local fatal="$2"
   [ -f "$lock" ] || { echo "[warn] 缺少 $lock" >&2; return; }
   while IFS= read -r line; do
     case "$line" in ''|'#'*) continue ;; esac
     echo "[install] pip install $line"
-    if ! python3 -m pip install "$line"; then
+    if ! pip_install "$line"; then
       if [ "$fatal" = "1" ]; then echo "[error] 核心依赖安装失败: $line" >&2; exit 1; fi
       echo "[warn] 跳过失败的可选依赖: $line" >&2
     fi
@@ -106,24 +134,61 @@ install_pip_latest() {
   local names=("$@")
   for n in "${names[@]}"; do
     echo "[install] pip install --upgrade $n"
-    python3 -m pip install --upgrade "$n" || echo "[warn] $n 安装失败（未验证版本）" >&2
+    pip_install --upgrade "$n" || echo "[warn] $n 安装失败（未验证版本）" >&2
   done
+}
+
+pip_check_core() {
+  # Catch gradio/Pillow-style conflicts at install time instead of by hand later.
+  local out rc
+  echo "[install] pip check"
+  set +e
+  out="$("$PYTHON_BIN" -m pip check 2>&1)"
+  rc=$?
+  set -e
+  [ -n "$out" ] && printf '%s\n' "$out"
+  if [ "$rc" -ne 0 ]; then
+    echo "[warn] 依赖冲突：上面列出的包无法同时满足。" >&2
+    echo "       建议顺序：先装 gradio 与 pillow，再装 ocrmypdf / pdfplumber，最后装 mineru。" >&2
+    echo "       或改用隔离环境: ./scripts/install.sh --profile $PROFILE --venv" >&2
+    return 1
+  fi
+  return 0
 }
 
 if [ "$SKILLS_ONLY" = "0" ]; then
   install_system_deps
+
+  if [ "$VENV_ENABLED" = "1" ]; then
+    if [ ! -x "$VENV_DIR/bin/python" ]; then
+      echo "[install] 创建隔离 venv: $VENV_DIR"
+      mkdir -p "$(dirname "$VENV_DIR")"
+      if ! python3 -m venv "$VENV_DIR"; then
+        echo "[error] venv 创建失败（python3 -m venv 不可用？）" >&2
+        exit 1
+      fi
+    fi
+    PYTHON_BIN="$VENV_DIR/bin/python"
+    echo "[install] 使用 $PYTHON_BIN"
+    "$PYTHON_BIN" -m pip install --quiet --upgrade pip || true
+  fi
 
   if [ "$LATEST" = "1" ]; then
     install_pip_latest mineru docling liteparse markitdown rapidocr ocrmypdf pdfplumber
   else
     install_pip_lock "$REPO_ROOT/requirements-core.lock" 1
   fi
+  pip_check_core || true
 
   # MinerU config (idempotent; safe to re-run)
-  if command -v mineru >/dev/null 2>&1; then
+  MINERU_BIN="$(command -v mineru 2>/dev/null || true)"
+  if [ "$VENV_ENABLED" = "1" ] && [ -x "$VENV_DIR/bin/mineru" ]; then
+    MINERU_BIN="$VENV_DIR/bin/mineru"
+  fi
+  if [ -n "$MINERU_BIN" ]; then
     mkdir -p "$HOME/.mineru"
-    mineru config set parse_server.local.managed_tier basic >/dev/null 2>&1 || true
-    mineru config set parse_server.local.mode managed >/dev/null 2>&1 || true
+    "$MINERU_BIN" config set parse_server.local.managed_tier basic >/dev/null 2>&1 || true
+    "$MINERU_BIN" config set parse_server.local.mode managed >/dev/null 2>&1 || true
   fi
 
   if [ "$PROFILE" = "extra" ] || [ "$PROFILE" = "full" ]; then
@@ -132,6 +197,15 @@ if [ "$SKILLS_ONLY" = "0" ]; then
     else
       install_pip_lock "$REPO_ROOT/requirements-extra.lock" 0
     fi
+    pip_check_core || true
+  fi
+
+  if [ "$VENV_ENABLED" = "1" ]; then
+    case ":$PATH:" in
+      *":$VENV_DIR/bin:"*) ;;
+      *) echo "[install] 把 venv 放到 PATH（写入当前 shell 配置后重开终端）：" >&2
+         echo "       export PATH=\"$VENV_DIR/bin:\$PATH\"" >&2 ;;
+    esac
   fi
 else
   echo "[install] --skills-only: 跳过工具安装"

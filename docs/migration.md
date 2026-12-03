@@ -112,3 +112,25 @@ Default advice for users:
 > Current state on this machine (2026-11-10): Claude Code and DSH have only `docarbiter`; the old `doc-extract` is backed up in `~/.claude/skill-backups/doc-extract.20261110-121227` and `~/.dsh/skill-backups/doc-extract.20261110-125933`, and the global `~/.agents/skills/doc-extract` is backed up in `~/.agents/skill-backups/doc-extract.20261110-130247`. Codex / ZCode still keep the old `doc-extract` (pointing to the global backup); MiniMax is not configured.
 >
 > The `dual-router` from `doctor.sh --check-conflicts` is a cross-harness aggregate warning: `.claude/.dsh` have docarbiter and `.codex/.zcode` have doc-extract; it does not mean a single harness still has dual routers. Read conflicts by harness column.
+
+## 7. External descriptions that still name `doc-extract`
+
+`doc-extract` is retired and is not reinstalled. These files live in **other skill
+repositories**, so this repository cannot fix them automatically; an owner must
+edit them:
+
+| File | Stale text | Fix |
+|---|---|---|
+| `~/.agents/skills/mineru/SKILL.md` (description) | "load doc-extract for the decision table" | point at `docarbiter` |
+| `~/.agents/skills/docling/SKILL.md` (description) | "load doc-extract for the decision table" | point at `docarbiter` |
+
+Check for others with:
+
+```bash
+grep -rl "doc-extract" ~/.agents/skills ~/.claude/skills ~/.codex/skills \
+  ~/.zcode/skills ~/.dsh/skills 2>/dev/null | grep -v skill-backups
+```
+
+Do not delete the old `doc-extract` backups to "fix" a hit; a stale description
+only needs the pointer updated. Keep exactly one document-extraction router per
+harness.

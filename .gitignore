@@ -7,3 +7,6 @@ __pycache__/
 *.log
 blobs/
 .mineru-service.lock
+
+# Public benchmark corpus is downloaded, never committed.
+benchmarks/public/two-column/

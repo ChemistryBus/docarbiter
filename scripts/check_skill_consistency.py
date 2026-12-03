@@ -79,6 +79,28 @@ def route_shape() -> tuple[list[str], list[str]]:
     return goals, tools
 
 
+def wrapper_help_claims(skill_text: str) -> list[str]:
+    """Catch SKILL.md claiming a wrapper lacks --help while the wrapper has it.
+
+    v0.1.5 shipped exactly this drift for liteparse-doc: SKILL.md said --help
+    was treated as a filename, while the wrapper had an -h/--help branch.
+    """
+    errors: list[str] = []
+    wrappers = ROOT / "scripts" / "wrappers"
+    for path in sorted(wrappers.glob("*.sh")):
+        body = path.read_text(encoding="utf-8")
+        if not re.search(r"-h\s*\|\s*--help", body):
+            continue
+        cmd = path.stem
+        claim = re.search(re.escape(cmd) + r"[^\n]{0,80}不支持\s*`?--help", skill_text)
+        if claim:
+            errors.append(
+                f"SKILL.md says `{cmd}` does not support --help, but "
+                f"{path.relative_to(ROOT)} has an -h/--help branch"
+            )
+    return errors
+
+
 def readme_version(text: str) -> str | None:
     match = re.search(r"releases/tag/v(\d+\.\d+\.\d+)", text)
     if match:
@@ -128,6 +150,8 @@ def main() -> int:
 
     if re.search(r"pdfplumber\s*(?:→|->)\s*camelot", text):
         errors.append("camelot is still in the default simple-table chain in SKILL.md")
+
+    errors.extend(wrapper_help_claims(text))
 
     for name, path in (("README.md", README), ("README.en.md", README_EN)):
         if not path.exists():

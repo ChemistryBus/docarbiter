@@ -1,6 +1,6 @@
 # Handoff — docarbiter maintenance
 
-Last updated: 2026-12-03.
+Last updated: 2026-12-03 (v0.1.6).
 
 ## What this project is
 
@@ -11,7 +11,7 @@ fixtures, and install scripts; no upstream code or model weights.
 
 - Repo: https://github.com/ChemistryBus/docarbiter
 - Local repo: `$HOME/Documents/Claude/Document Extraction Skills/document-extraction-skills`
-- Latest release: `v0.1.5 — Pillow 13 Unification and Blocker Clearance`
+- Latest release: `v0.1.6 — Health-Check Accuracy and Reproducible Public Benchmarks`
 - First release: `v0.1.0 — First Public Preview`
 - Default branch: `main`; CI: `validate` on Ubuntu + macOS.
 
@@ -63,6 +63,7 @@ One document-extraction router per harness.
    python3 -I scripts/validate.py
    python3 -I scripts/check_skill_consistency.py
    python3 -I scripts/check_skill_consistency.py --check-git
+   python3 -I scripts/check_pins.py         # lock / registry / docs / doctor agree
    python3 -I scripts/route.py --selftest   # all pass; currently 32 checks
    python3 -I scripts/check_pagemarkers.py  # real MinerU page-marker regression; skips if MinerU is absent
    for f in bootstrap.sh scripts/*.sh scripts/wrappers/*.sh; do bash -n "$f"; done
@@ -134,6 +135,13 @@ Fixed in this round:
   output includes extra figure/SI text. Nature 2024 MoTrPAC was downloaded and
   tested but excluded: its Methods/Extended Data exceed the main-body scope, so
   all tools fail alignment. These are five papers only.
+- v0.1.6 (2026-12-03): doctor reads versions from `requirements-core.lock`
+  (v0.1.5 left hardcoded expectations, so a correct install showed five false
+  WARNs; gradio/pillow were unchecked). Catalog counting now reports top and
+  recursive and judges on recursive. `check_pins.py` guards the three version
+  sources; `install.sh` runs `pip check` and detects PEP 668; `--venv` is
+  opt-in. Public arXiv/ar5iv benchmark fetcher added. SKILL.md liteparse
+  --help claim corrected.
 - v0.1.5 (2026-12-03): Docling 2.156.0, liteparse 2.21.5, MarkItDown 0.1.10,
   OCRmyPDF 17.14.2, pdfplumber 0.11.11. The OCRmyPDF blocker was gradio 6.31's
   `pillow<13`, not MinerU; gradio 6.33 allows `pillow<14`, so Pillow 13 now hosts

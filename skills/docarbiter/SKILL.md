@@ -2,7 +2,7 @@
 name: docarbiter
 description: Chinese/English-first document-extraction router for PDF, scans, images, and Office files. Use when the user asks which tool to use, or when extraction is garbled, misordered, or has broken tables; routes to mineru / docling / liteparse / markitdown / rapidocr / ocrmypdf / pdfplumber / pdftotext / paddleocr / marker / unstructured / olmocr with a fallback chain. 中英文优先的文档提取仲裁器。当用户要提取中文或英文 PDF、扫描件、图片或 Office 文档的内容，但不确定该用哪个工具，或现有提取结果乱码、乱序、表格错位时使用。它不自己提取，只判断输入格式、语言、文字层是否可用、目标产出，再路由到上述工具，并给出降级链。若用户已明确指定某个工具，或只要 PDF 合并/拆分/表单，直接调用对应工具，不使用本技能。
 license: MIT
-version: 0.1.5
+version: 0.1.6
 ---
 
 # docarbiter
@@ -206,7 +206,7 @@ liteparse-doc file.pdf --pages 99-110
 liteparse-doc file.pdf --json          # 词级坐标 + 字体信息
 ```
 
-⚠️ 必须走 `liteparse-doc` 封装。直接调 `LiteParse()` 默认开 OCR，会尝试下载 tessdata，失败时卡约 123 秒。封装不支持 `--help`（会把 `--help` 当文件名）；无参数运行会打印用法。
+⚠️ 必须走 `liteparse-doc` 封装。直接调 `LiteParse()` 默认开 OCR，会尝试下载 tessdata，失败时卡约 123 秒。封装支持 `-h/--help`，无参数运行也会打印用法。
 
 **markitdown**
 

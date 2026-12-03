@@ -7,6 +7,7 @@
 > 2026-11-14: Published **v0.1.3 — Chinese Corpus Routing Fixes** (Chinese-first README, hidden OCR, FzBookMaker custom encoding, colon-safe MinerU wrapper, 63-file audit).
 > 2026-11-17: Published **v0.1.4 — Dependency Refresh and Probe Hygiene** (Docling 2.150.1, liteparse 2.19.0, CI-aware probe, comment deduplication).
 > 2026-12-03: Published **v0.1.5 — Pillow 13 Unification and Blocker Clearance** (Docling 2.156.0, liteparse 2.21.5, MarkItDown 0.1.10, OCRmyPDF 17.14.2, pdfplumber 0.11.11, gradio 6.33.0 / Pillow 13.0.0).
+> 2026-12-03: Published **v0.1.6 — Health-Check Accuracy and Reproducible Public Benchmarks** (lock-driven doctor, recursive catalog budget, check_pins.py, pip check and opt-in --venv, public arXiv/ar5iv corpus).
 > Local verification, privacy fixes, clean venv, and commit rehearsal are all complete.
 
 ## 0. Release scope (recommended)
