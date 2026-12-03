@@ -53,6 +53,8 @@ cd docarbiter
 ./scripts/doctor.sh --check-conflicts
 ```
 
+> On PEP 668 systems (Homebrew Python 3.12+ and many distributions), a direct pip install fails; add `--venv` to install into an isolated environment: `./scripts/install.sh --profile core --venv`.
+
 ### Try one route
 
 ```bash
@@ -202,6 +204,7 @@ Validation so far:
 
 - **Per-cell CER on real tables:** WS/T 578.1 p8, GB 28050 p6, and GB 2760 p13, with hand-checked truth;
 - **Full-text CER on five real two-column papers:** BERT, Cell Perspective, ResNet, Nature Communications, and PLOS Computational Biology, with PMC JATS or ar5iv as independent truth;
+- **Reproducible public corpus:** BERT and ResNet PDFs are downloaded from arXiv at run time with ar5iv truth, so outside users can rerun them without this repository redistributing the papers;
 - **P0 routing policy:** 22 documents with answer keys, checking route success, CER, and wall time;
 - **Complex Chinese corpus audit:** 43 journal articles and theses plus 20 standards and regulations, covering scans, mixed text layers, hidden OCR, FzBookMaker custom encoding, and 200–400 page documents.
 

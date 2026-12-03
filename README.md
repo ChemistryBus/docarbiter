@@ -53,6 +53,8 @@ cd docarbiter
 ./scripts/doctor.sh --check-conflicts
 ```
 
+> Homebrew Python 3.12+ 等受 PEP 668 保护的环境，直接 pip 安装会失败；加 `--venv` 装进隔离环境：`./scripts/install.sh --profile core --venv`。
+
 ### 先试一次路由
 
 ```bash
@@ -202,6 +204,7 @@ python3 -I scripts/route.py 文件.pdf --goal table-structure --json
 
 - **真实表格逐单元格 CER**：WS/T 578.1 p8、GB 28050 p6、GB 2760 p13 三页手工 truth；
 - **真实双栏论文全文 CER**：BERT、Cell Perspective、ResNet、Nature Communications、PLOS Computational Biology 五篇，使用 PMC JATS / ar5iv 作为独立 truth；
+- **可复现公开语料**：BERT、ResNet 的 PDF 运行时从 arXiv 下载、独立 truth 取自 ar5iv，仓库不分发原文，外部用户可自行复现；
 - **P0 路由策略**：22 份带答案的文档，检查路由成功率、CER 和耗时；
 - **复杂中文语料审计**：43 份期刊论文/学位论文 + 20 份标准/法规，覆盖扫描、混合文字层、隐藏 OCR、FzBookMaker 自定义编码和 200–400 页长文档。
 
