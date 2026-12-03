@@ -110,13 +110,18 @@ Before changing a pin, treat it as a code change: read the release notes, run
 full-text benchmarks, then update the pin and docs together. A `pinned-behind` result
 is a prompt to evaluate, not an instruction to upgrade.
 
-As of 2026-11-17, the evaluation found:
+As of 2026-12-03, the evaluation found:
 
-- **Docling 2.150.1 is safe** (no regression on 3 tables and 5 full-text papers);
-- **liteparse 2.19.0 is safe** (same full-text CER as 2.18.0);
-- **MinerU 4.2.x flash works, but the server/engine path is not yet validated**;
-- **OCRmyPDF 17.14.x is blocked** in the core environment: it requires Pillow>=13,
-  while MinerU's gradio requires Pillow<13.
+- **Docling 2.156.0 is safe** (no regression on 3 table pages or 5 full-text papers);
+- **liteparse 2.21.5 is safe** (slightly better on BERT/ResNet/Cell);
+- **MarkItDown 0.1.10 and pdfplumber 0.11.11 are safe** (identical demo/table results);
+- **OCRmyPDF 17.14.2 now coexists with MinerU**: the blocker was gradio 6.31's
+  `pillow<13`; gradio 6.33 allows `pillow<14`, so Pillow 13 hosts both;
+- **MinerU 4.3.x is not evaluated**; 4.1.7 remains the pin.
+
+After pulling a commit that changes `requirements-core.lock`, run
+`./scripts/install.sh --profile core` to install the new pins. `update.sh` only
+refreshes the skill and wrappers; it never installs Python packages.
 
 See `docs/decisions.md` → "Core tool update evaluation" before changing these pins.
 

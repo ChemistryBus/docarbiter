@@ -360,3 +360,17 @@ Triggered by the weekly upstream probe: MinerU 4.2.3, Docling 2.150.1, liteparse
 - **OCRmyPDF 17.14.2: held.** The Pillow>=13 requirement still conflicts with MinerU's gradio Pillow<13 constraint.
 - **Probe hygiene.** `check_updates.py --ci` now labels installed versions as `n/a (CI)` and does not report false `core tool is not installed` issues. The workflow skips an issue comment when the normalized probe output has not changed; blocker text now uses `4.2.x` / `17.14.x`.
 - **Shipped in v0.1.4:** Docling 2.150.1 and liteparse 2.19.0 pins; MinerU 4.1.7 and OCRmyPDF 17.12.1 unchanged.
+
+### v0.1.5 Pillow 13 unification and both-blocker resolution (2026-12-03)
+
+Triggered by the weekly upstream probe (2026-11-30) and a local recheck on 2026-12-03: MinerU 4.3.0, Docling 2.156.0, liteparse 2.21.5, MarkItDown 0.1.10, OCRmyPDF 17.14.2, pdfplumber 0.11.11. Testing used a fresh isolated venv (`benchmarks/private/venv-pillow13`, 178 packages including torch 2.15.0 and transformers 5.25.1); the working environment was not modified.
+
+- **The OCRmyPDF blocker was misdiagnosed as a MinerU problem.** The actual constraint was `gradio 6.31.0 -> pillow<13`. MinerU 4.1.7 only requires `gradio<7,>=6.21` and `pillow>=11.0.0`, with no upper bound. `gradio 6.33.0` requires `pillow<14,>=8`, so a Pillow 13 environment can hold MinerU 4.1.7, OCRmyPDF 17.14.2, and pdfplumber 0.11.11 together. `pip check` in the isolated venv is clean.
+- **Docling 2.156.0: safe.** `pip check` clean, `route.py --selftest` 32/32, `check_pagemarkers.py` PASS. Real-table `nopunct` CER is unchanged on WS/T 578.1 p8 (0.0000), GB 28050 p6 (0.0000), and GB 2760 p13 (0.0000). Full-text `nopunct` CER is unchanged: BERT 0.0656, Cell 0.1099, ResNet 0.1537, Nature Communications 0.1209, PLOS 0.1586. The bilingual demo CERs are also unchanged.
+- **liteparse 2.21.5: safe, slightly better.** Full-text `nopunct` CER: BERT 0.1338 (was 0.1398), Cell 0.0898 (was alignment-invalid), ResNet 0.2169 (was 0.2287), Nature Communications 0.1259 (unchanged), PLOS 0.1984 (was 0.1950). Demo CERs unchanged.
+- **MarkItDown 0.1.10: safe.** Demo CERs unchanged (`zh` 0.0061, `en` 0.0185).
+- **OCRmyPDF 17.14.2: unblocked and shipped.** On `zh-scan.pdf` the Tesseract `chi_sim+eng` path gives CER 0.0708, matching the 17.14.1 measurement and improving on 17.12.1 (0.1012). The English scan was not re-run.
+- **pdfplumber 0.11.11: shipped.** It requires `Pillow>=13.0.0`, so it could not be pinned earlier. Real-table results are identical to 0.11.10.
+- **MinerU stays at 4.1.7.** 4.3.0 is released but not evaluated; its flash path now falls back to a layout model per page and it adds a background update notice, so it needs its own evaluation round.
+- **Two operator gotchas found while testing.** (1) `MINERU_HOME` inside a long path makes the doclib server fail with `AF_UNIX path too long`, which the wrapper reports only as "engine never ready". (2) With `parse_server.local.mode=managed`, a direct `mineru parse` reports "no engine" until preload finishes; `mineru-doc` passes `--wait 300` and works. Both are now in `docs/gotchas.md`.
+- **Shipped in v0.1.5:** Docling 2.156.0, liteparse 2.21.5, MarkItDown 0.1.10, OCRmyPDF 17.14.2, pdfplumber 0.11.11, plus explicit `gradio==6.33.0` / `pillow==13.0.0` in `requirements-core.lock`. MinerU 4.1.7 is unchanged.

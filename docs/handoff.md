@@ -1,6 +1,6 @@
 # Handoff — docarbiter maintenance
 
-Last updated: 2026-11-14.
+Last updated: 2026-12-03.
 
 ## What this project is
 
@@ -11,7 +11,7 @@ fixtures, and install scripts; no upstream code or model weights.
 
 - Repo: https://github.com/ChemistryBus/docarbiter
 - Local repo: `$HOME/Documents/Claude/Document Extraction Skills/document-extraction-skills`
-- Latest release: `v0.1.4 — Dependency Refresh and Probe Hygiene`
+- Latest release: `v0.1.5 — Pillow 13 Unification and Blocker Clearance`
 - First release: `v0.1.0 — First Public Preview`
 - Default branch: `main`; CI: `validate` on Ubuntu + macOS.
 
@@ -134,6 +134,12 @@ Fixed in this round:
   output includes extra figure/SI text. Nature 2024 MoTrPAC was downloaded and
   tested but excluded: its Methods/Extended Data exceed the main-body scope, so
   all tools fail alignment. These are five papers only.
+- v0.1.5 (2026-12-03): Docling 2.156.0, liteparse 2.21.5, MarkItDown 0.1.10,
+  OCRmyPDF 17.14.2, pdfplumber 0.11.11. The OCRmyPDF blocker was gradio 6.31's
+  `pillow<13`, not MinerU; gradio 6.33 allows `pillow<14`, so Pillow 13 now hosts
+  all of them (`pip check` clean, selftest 32/32, page markers PASS, table CER
+  identical, Docling full-text CER identical, liteparse slightly better).
+  MinerU stays at 4.1.7; 4.3.0 is not evaluated yet.
 - Core update evaluation (2026-11-17): Docling 2.150.1 and liteparse 2.19.0 are
   safe (no table/full-text regression); MinerU 4.2.x flash works but the isolated
   server/engine path is not validated; OCRmyPDF 17.14.x is blocked by a Pillow
@@ -151,6 +157,10 @@ Still open:
   Nature Communications, and PLOS Computational Biology are done; the Cell /
   Nature Communications / PLOS figure-text caveat still needs a cleaner scope,
   and the Nature flagship needs a full-article scope).
+- MinerU 4.3.x evaluation (per-page layout fallback in flash, background update
+  notice); 4.1.7 remains the validated pin.
+- OCRmyPDF 17.14's new RapidOCR engine (`--ocr-engine rapidocr`) is not benchmarked
+  against Tesseract `chi_sim` yet.
 - True vertical text; all tools are weak.
 - `extra` tools (PaddleOCR/Marker/Unstructured/olmOCR) not fully benchmarked.
 - Mixed-document detection is implemented, but end-to-end OCR recall on mixed documents

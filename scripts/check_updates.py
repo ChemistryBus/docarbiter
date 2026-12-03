@@ -51,8 +51,7 @@ PYPI = {
 }
 CORE = {"mineru", "docling", "liteparse", "markitdown", "rapidocr", "ocrmypdf", "pdfplumber"}
 KNOWN_BLOCKERS = {
-    "mineru": "4.2.x server/engine path is not validated; hold the pin (see docs/decisions.md)",
-    "ocrmypdf": "17.14.x requires Pillow>=13; MinerU's gradio requires Pillow<13; cannot coexist",
+    "mineru": "4.3.x is not evaluated yet; hold the pin (see docs/decisions.md)",
 }
 
 

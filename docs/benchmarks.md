@@ -134,12 +134,12 @@ Machine: macOS 26 / M2 Pro / Python 3.11.11.
 | Tool | Version | Chinese time (range of 3 runs) | Chinese CER | English time (range of 3 runs) | English CER | Notes |
 |---|---|---:|---:|---:|---:|---|
 | pdftotext | Poppler 26.08.0 (at measurement time) | 0.03 s | 0.0000 | 0.04 s | 0.0000 | Baseline; matches the source text |
-| liteparse | 2.19.0 | 0.13–0.42 s | 0.0061 | 0.14 s | 0.0079 | Fastest; quotes/dashes normalized to ASCII |
-| markitdown | 0.1.9 | 0.98–1.19 s | 0.0061 | 0.90–0.98 s | 0.0185 | Usable for single column; most visible English punctuation normalization |
+| liteparse | 2.21.5 | 0.13–0.42 s | 0.0061 | 0.14 s | 0.0079 | Fastest; quotes/dashes normalized to ASCII |
+| markitdown | 0.1.10 | 0.98–1.19 s | 0.0061 | 0.90–0.98 s | 0.0185 | Usable for single column; most visible English punctuation normalization |
 | mineru | 4.1.7 | 1.0–9.6 s | **0.0046** | 1.0–3.9 s | **0.0013** | Lowest CER in both Chinese and English runs; ranges include cold/warm start |
-| docling | 2.150.1 | 9.5–19.3 s | 0.0061 | 9.5–12.2 s | 0.0093 | Slowest; usable for both Chinese and English |
+| docling | 2.156.0 | 9.5–19.3 s | 0.0061 | 9.5–12.2 s | 0.0093 | Slowest; usable for both Chinese and English |
 
-> The table values were first measured with Docling 2.149.0; the 2.150.0 re-run on 2026-11-12 and the 2.150.1 / liteparse 2.19.0 re-run on 2026-11-17 covered the 3 real-table pages and 5 full-text papers and produced identical CERs.
+> The table values were first measured with Docling 2.149.0; the 2.150.0 re-run on 2026-11-12 and the 2.150.1 / liteparse 2.19.0 re-run on 2026-11-17 covered the 3 real-table pages and 5 full-text papers and produced identical CERs. The 2026-12-03 re-run on Docling 2.156.0 / liteparse 2.21.5 / MarkItDown 0.1.10 reproduced the demo CERs above exactly.
 
 Interpretation:
 
@@ -201,6 +201,8 @@ Corpus: `zh-scan.pdf` / `en-scan.pdf` (150 dpi, no text layer). The OCRmyPDF row
 | Docling | 0.0101 | 0.0712 | 16.82 s | Good Chinese, clearly poor on English scans |
 | OCRmyPDF (Tesseract) | 0.1012 | 0.0020 | 3.81 s | Chinese an order of magnitude worse; English good |
 | pdfplumber | error | error | — | No text layer; expected to fail |
+
+> 2026-12-03 recheck with OCRmyPDF 17.14.2 on `zh-scan.pdf`: Chinese CER 0.0708 (was 0.1012 on 17.12.1). The English scan was not re-run. This narrows, but does not close, the gap to RapidOCR (0.0116).
 
 Interpretation:
 

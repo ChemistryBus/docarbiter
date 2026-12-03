@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated": "2026-11-17",
+  "updated": "2026-12-03",
   "default_profile": "core",
   "notes": "Machine-readable tool registry. The docarbiter skill routes by category; this file is the source of truth for what exists. The harnesses section is the source of truth for skill directories and install shapes; install.sh and doctor.sh read it. Adding a tool in an existing category requires one entry here plus an optional thin shell in skills/_tools/.",
   "harnesses": [
@@ -87,7 +87,7 @@
       "output_types": ["markdown", "json", "html", "doctags", "chunks", "latex"],
       "best_for": "Office and mixed formats, RAG chunks, LaTeX, non-PDF inputs, and complex text-layer tables with merged headers or multi-line cells",
       "avoid_when": "You only need to read PDF body text quickly; Chinese borderless tables (Docling may return 0 tables; try pdfplumber text strategy)",
-      "install": "pip install docling==2.150.1",
+      "install": "pip install docling==2.156.0",
       "wrapper": null,
       "upstream": "https://github.com/docling-project/docling",
       "status": "demo-verified"
@@ -103,7 +103,7 @@
       "output_types": ["markdown", "json", "text"],
       "best_for": "Fast reading of a PDF with a usable text layer; word-level coordinates and font metadata",
       "avoid_when": "Scanned PDF; you need clean paragraphs and stable heading levels for a manuscript",
-      "install": "pip install liteparse==2.19.0",
+      "install": "pip install liteparse==2.21.5",
       "wrapper": "liteparse-doc",
       "upstream": "https://github.com/run-llama/liteparse",
       "status": "demo-verified"
@@ -119,7 +119,7 @@
       "output_types": ["markdown"],
       "best_for": "Simple single-column Office or PDF files",
       "avoid_when": "Scanned PDF; complex tables; two-column reading order is unverified (a synthetic interleaved test did not reproduce the failure)",
-      "install": "pip install markitdown==0.1.9",
+      "install": "pip install markitdown==0.1.10",
       "wrapper": null,
       "upstream": "https://github.com/microsoft/markitdown",
       "status": "demo-verified"
@@ -151,7 +151,7 @@
       "output_types": ["searchable-pdf"],
       "best_for": "Turning a scanned PDF into a searchable PDF before structured extraction",
       "avoid_when": "The PDF already has a usable text layer; the input is a single image",
-      "install": "pip install ocrmypdf==17.12.1  # plus tesseract + chi_sim",
+      "install": "pip install ocrmypdf==17.14.2  # plus tesseract + chi_sim",
       "wrapper": null,
       "upstream": "https://github.com/ocrmypdf/OCRmyPDF",
       "status": "demo-verified"
@@ -167,7 +167,7 @@
       "output_types": ["tables", "text", "json"],
       "best_for": "Simple bordered grids and character-level coordinates on a text-layer PDF",
       "avoid_when": "Scanned PDF; merged headers or multi-line cells in real book/standard tables (text order scrambles; use Docling); borderless tables (0 tables found by default; text strategy can recover but hurts merged cells); interleaved two-column reading order (60–68% CER in the synthetic edge test)",
-      "install": "pip install pdfplumber==0.11.10",
+      "install": "pip install pdfplumber==0.11.11",
       "wrapper": null,
       "upstream": "https://github.com/jsvine/pdfplumber",
       "status": "demo-verified"

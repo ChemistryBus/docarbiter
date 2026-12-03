@@ -361,6 +361,24 @@ MinerU is missing about **35%** of the content on page 1, mainly Latin character
 
 **Reproduce**: Put `description: test: value` in a SKILL.md, start a new DSH session, and check the available-skills catalog; then change it to `description: test - value` and repeat.
 
+## 25. `MINERU_HOME` inside a deep path breaks the local server with `AF_UNIX path too long`
+
+**Measured**: Isolating MinerU by setting `MINERU_HOME` to a directory inside a long workspace path (macOS, path ~120 characters plus `/doclib.sock`) made `mineru server start` fail. The wrapper then retried ten times and reported only "engine never ready". The real error was in `logs/doclib.stderr.log`: `OSError: AF_UNIX path too long` when binding the doclib UNIX socket. A short path works.
+
+**Fix**: Keep `MINERU_HOME` short. Use the default `~/.mineru`, or point it at a short directory (`/tmp/mineru-home`) or a symlink to the intended location. When the wrapper says the engine never became ready, read `$MINERU_HOME/logs/doclib.stderr.log` before retrying.
+
+**Reproduce**: `MINERU_HOME="$PWD/benchmarks/private/mineru-home" mineru server start` inside a deep path; then check the stderr log.
+
+---
+
+## 26. A direct `mineru parse` reports "no engine" while the managed server is still loading
+
+**Measured**: With `parse_server.local.mode = managed` and `--preload-models`, the managed parse-server needs time to preload. Calling `mineru parse FILE --pages 1` immediately prints "No basic, standard, or advanced engine available", even though the server becomes ready seconds later. `mineru-doc` passes `--wait 300`, so the same call through the wrapper succeeds.
+
+**Fix**: Call the wrapper (`mineru-doc`), or pass `mineru parse --wait 300`. Do not conclude the models are missing from one immediate error. `mineru config show` reports `parse_server.local.mode`; `disabled` means the server path is off and only `--tier flash` works.
+
+**Reproduce**: `mineru server restart`, then immediately run `mineru parse benchmarks/fixtures/demo-zh.pdf --pages 1` and compare with the same command plus `--wait 300`.
+
 ---
 
 ## Unverified / to be added
@@ -369,7 +387,8 @@ MinerU is missing about **35%** of the content on page 1, mainly Latin character
 - [x] CER of Tesseract `chi_sim` vs RapidOCR on Chinese scans (RapidOCR 1.16% / Tesseract 10.1%)
 - [x] Synthetic interleaved two-column, traditional Chinese, CID/no ToUnicode, vertical-text simulation
 - [x] Structure and spot checks of 5 real frequently used tables (WS/T 578.1, GB 28050, DRIs 2023, GB 2760, China Food Composition Tables)
-- [ ] Cell-by-cell CER for real tables (currently only structure/spot checks; cannot be called accuracy)
+- [x] Cell-by-cell CER for three real table pages (WS/T 578.1 p8, GB 28050 p6, GB 2760 p13); the remaining real tables are still structure/spot checks
+- [ ] MinerU 4.3.x evaluation (4.1.7 is still the validated pin)
 - [ ] CER for real English two-column, headers and footers (synthetic interleaved two-column already tested)
 - [ ] Chinese and English performance of Marker / Surya / olmOCR
 - [x] `liteparse` behavior on Chinese PDFs without ToUnicode (garbled)

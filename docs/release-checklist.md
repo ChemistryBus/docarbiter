@@ -1,6 +1,6 @@
 # Pre-Release Checklist
 
-> Status: **v0.1.4 — Dependency Refresh and Probe Hygiene released** (2026-11-17). `v0.1.0` was the first public release; `v0.1.1` added harness compatibility; `v0.1.2` updated Docling and evidence; `v0.1.3` fixed Chinese routing; `main` now also includes the Docling 2.150.1 / liteparse 2.19.0 refresh and probe hygiene.
+> Status: **v0.1.5 — Pillow 13 Unification and Blocker Clearance released** (2026-12-03). `v0.1.0` was the first public release; `v0.1.1` added harness compatibility; `v0.1.2` updated Docling and evidence; `v0.1.3` fixed Chinese routing; `v0.1.4` refreshed Docling/liteparse and the probe; `main` now also includes the Pillow 13 core refresh (Docling 2.156.0, liteparse 2.21.5, MarkItDown 0.1.10, OCRmyPDF 17.14.2, pdfplumber 0.11.11).
 > See [`docs/release-plan.md`](release-plan.md) for the release plan and execution log.
 > Current progress (2026-11-11): 11 bilingual synthetic samples + 4 real CC BY-SA Wikipedia samples + CID/traditional-Chinese/interleaved two-column/true vertical-writing edge samples + 6 text-layer tools + 2 OCR paths + clean venv install + read-only sampling of 8,444 real PDFs in the workspace (48+24 samples, 4-file smoke) + P0 policy benchmark (22 documents with answer keys) + 5 real high-frequency tables (WS/T 578.1, GB 28050, DRIs 2023, GB 2760, China Food Composition Tables) are complete; P1 verify negative results are not published, P2 real-table routing is complete (Docling/MinerU/pdfplumber), P3 default policy is set, Claude Code P4 real triggering is complete (old doc-extract backed up and disabled), DSH headless triggering passed and was permanently switched (global .agents old route backed up), ZCode / MiniMax top-level fully passed, Codex conditionally passed (full skill-set capacity limit); real-table per-cell CER is complete for WS/T 578.1 p8, GB 28050 p6, and GB 2760 p13; full-text two-column CER is complete for BERT, Cell Perspective, ResNet, Nature Communications, and PLOS Computational Biology; full true-vertical writing, full-text CER on more papers, the remaining real tables, and extension-layer tools are not yet complete.
 > The goal of this checklist: turn "it runs" into "reproducible, explainable, maintainable."
@@ -18,7 +18,7 @@
 ## 1. Clean-environment install
 
 - [x] macOS arm64 clean venv: `/tmp/docarbiter-release-venv`, Python 3.11 (rerun 2026-11-10)
-- [x] Core pin set validated in an isolated venv: MinerU 4.1.7 / Docling 2.150.1 / liteparse 2.19.0 / MarkItDown 0.1.9 / RapidOCR 3.10.0 / OCRmyPDF 17.12.1 / pdfplumber 0.11.10; `pip check` clean; route selftest 32/32 (2026-11-17). The earlier `install.sh --profile core` run used Docling 2.149.0.
+- [x] Core pin set validated in an isolated venv: MinerU 4.1.7 / Docling 2.156.0 / liteparse 2.21.5 / MarkItDown 0.1.10 / RapidOCR 3.10.0 / OCRmyPDF 17.14.2 / pdfplumber 0.11.11 with gradio 6.33.0 / Pillow 13.0.0; `pip check` clean; route selftest 32/32 (2026-12-03). The earlier `install.sh --profile core` run used Docling 2.149.0.
 - [x] `install.sh` does not upgrade already-installed Homebrew formulae (`skip (no upgrade)` for poppler etc.)
 - [x] Isolated HOME + `install.sh --skills-only`: wrapper + symlink created successfully
 - [x] `doctor.sh` exits 0 under isolated HOME, no MISSING in core (MinerU model not downloaded is expected)

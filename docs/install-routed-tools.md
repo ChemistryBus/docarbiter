@@ -27,12 +27,12 @@ If you only want the skill and will install tools yourself:
 | ID | Use it for | Upstream | License | Install |
 |---|---|---|---|---|
 | `mineru` | PDF → structured Markdown, page anchors, OCR | https://github.com/opendatalab/MinerU | Apache-2.0 + terms | `pip install mineru==4.1.7` |
-| `docling` | Office/HTML/EPUB, RAG, LaTeX, complex merged tables | https://github.com/docling-project/docling | MIT | `pip install docling==2.150.1` |
-| `liteparse` | Fast text-layer PDF, word coordinates | https://github.com/run-llama/liteparse | Apache-2.0 | `pip install liteparse==2.19.0` |
-| `markitdown` | Simple single-column PDF/Office | https://github.com/microsoft/markitdown | MIT | `pip install markitdown==0.1.9` |
+| `docling` | Office/HTML/EPUB, RAG, LaTeX, complex merged tables | https://github.com/docling-project/docling | MIT | `pip install docling==2.156.0` |
+| `liteparse` | Fast text-layer PDF, word coordinates | https://github.com/run-llama/liteparse | Apache-2.0 | `pip install liteparse==2.21.5` |
+| `markitdown` | Simple single-column PDF/Office | https://github.com/microsoft/markitdown | MIT | `pip install markitdown==0.1.10` |
 | `rapidocr` | Chinese-first image/screenshot OCR | https://github.com/RapidAI/RapidOCR | Apache-2.0 | `pip install rapidocr==3.10.0` |
-| `ocrmypdf` | Add a searchable text layer to scans | https://github.com/ocrmypdf/OCRmyPDF | MPL-2.0 | `pip install ocrmypdf==17.12.1` + Tesseract |
-| `pdfplumber` | Simple bordered tables, character coordinates | https://github.com/jsvine/pdfplumber | MIT | `pip install pdfplumber==0.11.10` |
+| `ocrmypdf` | Add a searchable text layer to scans | https://github.com/ocrmypdf/OCRmyPDF | MPL-2.0 | `pip install ocrmypdf==17.14.2` + Tesseract |
+| `pdfplumber` | Simple bordered tables, character coordinates | https://github.com/jsvine/pdfplumber | MIT | `pip install pdfplumber==0.11.11` |
 | `pdftotext` | Plain-text baseline and text-layer probe | https://poppler.freedesktop.org/ | GPL-2.0/3.0 | macOS: `brew install poppler` · Debian/Ubuntu: `sudo apt-get install poppler-utils` |
 
 ## Extra and optional
